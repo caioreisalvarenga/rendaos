@@ -12,7 +12,7 @@ export class AuthService {
     const normalizedEmail = String(email).toLowerCase().trim();
     const existing = queryOne('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
     if (existing) {
-      const err = new Error('E-mail já cadastrado.');
+      const err = new Error('Email already registered.');
       err.status = 409;
       throw err;
     }
@@ -36,13 +36,13 @@ export class AuthService {
     const normalizedEmail = String(email).toLowerCase().trim();
     const user = queryOne('SELECT * FROM users WHERE email = ?', [normalizedEmail]);
     if (!user) {
-      const err = new Error('Credenciais inválidas.');
+      const err = new Error('Invalid credentials.');
       err.status = 401;
       throw err;
     }
     const ok = await this.passwordService.verify(password, user.password_hash);
     if (!ok) {
-      const err = new Error('Credenciais inválidas.');
+      const err = new Error('Invalid credentials.');
       err.status = 401;
       throw err;
     }

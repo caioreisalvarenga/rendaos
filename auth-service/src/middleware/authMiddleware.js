@@ -6,14 +6,14 @@ export function createAuthMiddleware(tokenService) {
     const token = cookieToken || headerToken;
 
     if (!token) {
-      return res.status(401).json({ error: 'Não autenticado.' });
+      return res.status(401).json({ error: 'Not authenticated.' });
     }
     try {
       const payload = tokenService.verify(token);
       req.user = payload;
       return next();
     } catch {
-      return res.status(401).json({ error: 'Token inválido ou expirado.' });
+      return res.status(401).json({ error: 'Invalid or expired token.' });
     }
   };
 }

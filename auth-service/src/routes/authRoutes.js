@@ -59,18 +59,18 @@ export function createAuthRoutes(authService) {
   router.post('/forgot-password', asyncHandler(async (req, res) => {
     const body = forgotSchema.parse(req.body);
     await authService.forgotPassword(body);
-    res.json({ ok: true, message: 'Se o e-mail existir, um código foi enviado.' });
+    res.json({ ok: true, message: 'If the email exists, a code has been sent.' });
   }));
 
   router.post('/reset-password', asyncHandler(async (req, res) => {
     const body = resetSchema.parse(req.body);
     await authService.resetPassword(body);
-    res.json({ ok: true, message: 'Senha redefinida com sucesso.' });
+    res.json({ ok: true, message: 'Password reset successfully.' });
   }));
 
   router.get('/me', (req, res) => {
     // req.user is set by auth middleware when mounted with it; but /me is here for convenience.
-    if (!req.user) return res.status(401).json({ error: 'Não autenticado.' });
+    if (!req.user) return res.status(401).json({ error: 'Not authenticated.' });
     res.json({ user: { id: req.user.sub, email: req.user.email, name: req.user.name } });
   });
 

@@ -100,7 +100,7 @@ export function createApiRoutes(financialDataClient) {
     const userId = req.user.sub;
     const id = Number(req.params.id);
     const existing = queryOne('SELECT * FROM simulations WHERE id = ? AND user_id = ?', [id, userId]);
-    if (!existing) return res.status(404).json({ error: 'Simulação não encontrada.' });
+    if (!existing) return res.status(404).json({ error: 'Simulation not found.' });
     const body = simulationUpdateSchema.parse(req.body);
 
     const merged = {
@@ -142,7 +142,7 @@ export function createApiRoutes(financialDataClient) {
     const userId = req.user.sub;
     const id = Number(req.params.id);
     const existing = queryOne('SELECT * FROM simulations WHERE id = ? AND user_id = ?', [id, userId]);
-    if (!existing) return res.status(404).json({ error: 'Simulação não encontrada.' });
+    if (!existing) return res.status(404).json({ error: 'Simulation not found.' });
     const next = existing.is_favorite ? 0 : 1;
     execute('UPDATE simulations SET is_favorite=?, updated_at=datetime(\'now\') WHERE id=? AND user_id=?', [next, id, userId]);
     const row = queryOne('SELECT * FROM simulations WHERE id = ? AND user_id = ?', [id, userId]);
@@ -153,7 +153,7 @@ export function createApiRoutes(financialDataClient) {
     const userId = req.user.sub;
     const id = Number(req.params.id);
     const existing = queryOne('SELECT * FROM simulations WHERE id = ? AND user_id = ?', [id, userId]);
-    if (!existing) return res.status(404).json({ error: 'Simulação não encontrada.' });
+    if (!existing) return res.status(404).json({ error: 'Simulation not found.' });
     execute('DELETE FROM simulations WHERE id = ? AND user_id = ?', [id, userId]);
     res.status(204).send();
   }));
@@ -168,7 +168,7 @@ export function createApiRoutes(financialDataClient) {
       ok: true,
       extracted: null,
       photo_data: imageData,
-      message: 'Foto recebida. Preencha os dados da simulação para salvar.',
+      message: 'Photo received. Fill in the simulation data to save.',
     });
   }));
 
