@@ -1,0 +1,25 @@
+{
+  "version": "2026-Q2",
+  "updated_at": "2026-06-01",
+  "review_notes": "Revisar a cada 3 meses ou quando houver mudança regulatória publicada.",
+  "ir_regressive": [
+    { "max_days": 180, "rate": 0.225 },
+    { "max_days": 360, "rate": 0.20 },
+    { "max_days": 720, "rate": 0.175 },
+    { "max_days": null, "rate": 0.15 }
+  ],
+  "iof": {
+    "applies_until_days": 30,
+    "note": "Alíquota regressiva de 96% (dia 1) até 0% (dia 30). Simulador alerta para prazos < 30 dias."
+  },
+  "b3_custody": {
+    "annual_rate": 0.002,
+    "selic_exemption_cpf_limit": 10000.00,
+    "note": "0,20% a.a. sobre valor investido, provisionada diariamente. Isenção Selic até R$ 10.000 por CPF; cobrada sobre excedente."
+  },
+  "tax_exempt_types": ["lci", "lca", "cri", "cra", "debenture_incentivada", "lcd"],
+  "fgc": {
+    "coverage_per_cpf_per_institution": 250000.00,
+    "notes_2026": "Junho/2026: bancos com captação agressiva via CDB devem aplicar parte em títulos públicos; contribuição adicional dobrou para 0,02%; teto de captação garantida reduzido para R$ 5 bilhões por instituição."
+  }
+}
