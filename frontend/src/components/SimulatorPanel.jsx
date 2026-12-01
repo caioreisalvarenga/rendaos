@@ -1,18 +1,22 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { formatCurrency, formatPercent, rateLabel } from '../utils/format';
+import { useI18n } from '../hooks/useI18n';
+import { formatCurrency, formatPercent, monthsUntilMaturity, rateLabel } from '../utils/format';
 
 export default function SimulatorPanel({ product }) {
+  const { t, locale } = useI18n();
+  const derivedMonths = monthsUntilMaturity(product?.maturity_date);
   const [amount, setAmount] = useState(10000);
-  const [months, setMonths] = useState(24);
+  const [months, setMonths] = useState(derivedMonths ?? 24);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setMonths(derivedMonths ?? 24);
     setResult(null);
     setError('');
-  }, [product?.id]);
+  }, [product?.id, derivedMonths]);
 
   const simulate = async (e) => {
     e?.preventDefault?.();
@@ -27,7 +31,7 @@ export default function SimulatorPanel({ product }) {
       });
       setResult(data);
     } catch (err) {
-      setError(err.message || 'Erro ao simular.');
+      setError(err.message || t('simulatorPanel.simulateError'));
     } finally {
       setLoading(false);
     }
@@ -39,28 +43,29 @@ export default function SimulatorPanel({ product }) {
 
   return (
     <aside className="panel">
-      <h2>Simulador</h2>
+      <h2>{t('simulatorPanel.title')}</h2>
       {!product ? (
-        <p className="muted">Selecione um produto para simular.</p>
+        <p className="muted">{t('simulatorPanel.selectProduct')}</p>
       ) : (
         <>
           <div className="note" style={{ marginTop: 0 }}>
             <strong>{product.product_name}</strong>
-            <div className="small muted" style={{ marginTop: 4 }}>{rateLabel(product)} • {product.issuer}</div>
+            <div className="small muted" style={{ marginTop: 4 }}>{rateLabel(product, locale)} • {product.issuer}</div>
           </div>
 
           <form onSubmit={simulate}>
             <div className="field" style={{ marginTop: 16 }}>
-              <label>Valor do investimento (R$)</label>
+              <label>{t('simulatorPanel.amount')}</label>
               <input type="number" min="1" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
             </div>
             <div className="field">
-              <label>Prazo (meses)</label>
-              <input type="number" min="1" step="1" value={months} onChange={(e) => setMonths(e.target.value)} required />
+              <label>{t('simulatorPanel.term')}</label>
+              <input type="number" min="1" step="1" value={months} readOnly disabled required />
+              <div className="small muted" style={{ marginTop: 6 }}>{t('simulatorPanel.termAuto')}</div>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? 'Simulando...' : 'Simular'}</button>
-              <button className="btn btn-secondary" type="button" onClick={invest}>Investir</button>
+              <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? t('simulatorPanel.simulating') : t('simulatorPanel.simulate')}</button>
+              <button className="btn btn-secondary" type="button" onClick={invest}>{t('simulatorPanel.invest')}</button>
             </div>
           </form>
 
@@ -70,24 +75,24 @@ export default function SimulatorPanel({ product }) {
             <div className="sim-result">
               <div className="result-grid">
                 <div className="result-item">
-                  <div className="label">Valor bruto final</div>
-                  <div className="value">{formatCurrency(result.gross_value)}</div>
+                  <div className="label">{t('simulatorPanel.grossFinal')}</div>
+                  <div className="value">{formatCurrency(result.gross_value, locale)}</div>
                 </div>
                 <div className="result-item">
-                  <div className="label">Rendimento bruto</div>
-                  <div className="value">{formatCurrency(result.gross_profit)}</div>
+                  <div className="label">{t('simulatorPanel.grossProfit')}</div>
+                  <div className="value">{formatCurrency(result.gross_profit, locale)}</div>
                 </div>
                 <div className="result-item">
-                  <div className="label">IR estimado</div>
-                  <div className="value">{result.is_tax_exempt ? 'Isento' : `${formatCurrency(result.ir_amount)} (${formatPercent(result.ir_rate, 1)})`}</div>
+                  <div className="label">{t('simulatorPanel.estimatedIr')}</div>
+                  <div className="value">{result.is_tax_exempt ? t('simulatorPanel.exempt') : `${formatCurrency(result.ir_amount, locale)} (${formatPercent(result.ir_rate, 1, locale)})`}</div>
                 </div>
                 <div className="result-item">
-                  <div className="label">Taxa B3</div>
-                  <div className="value">{formatCurrency(result.b3_fee)}</div>
+                  <div className="label">{t('simulatorPanel.b3Fee')}</div>
+                  <div className="value">{formatCurrency(result.b3_fee, locale)}</div>
                 </div>
                 <div className="result-item highlight" style={{ gridColumn: 'span 2' }}>
-                  <div className="label">Valor líquido final</div>
-                  <div className="value">{formatCurrency(result.net_value)}</div>
+                  <div className="label">{t('simulatorPanel.netFinal')}</div>
+                  <div className="value">{formatCurrency(result.net_value, locale)}</div>
                 </div>
               </div>
               {result.alerts?.map((a, i) => <div key={i} className="alert">{a}</div>)}

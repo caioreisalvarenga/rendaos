@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
+import { useI18n } from './useI18n';
 
 const DEFAULT_FILTERS = {
   type: 'all',
   bank: 'all',
-  maxMonths: 120,
+  maxMonths: 0,
   sort: 'yield_desc',
 };
 
 export function useProducts() {
+  const { t } = useI18n();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -21,11 +23,11 @@ export function useProducts() {
       const data = await api.get('/api/products');
       setProducts(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.message || 'Erro ao carregar produtos.');
+      setError(err.message || t('products.loading'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchProducts();

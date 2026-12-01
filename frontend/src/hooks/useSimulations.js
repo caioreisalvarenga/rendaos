@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
+import { useI18n } from './useI18n';
 
 export function useSimulations() {
+  const { t } = useI18n();
   const [simulations, setSimulations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -13,11 +15,11 @@ export function useSimulations() {
       const data = await api.get('/api/simulations');
       setSimulations(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.message || 'Erro ao carregar simulações.');
+      setError(err.message || t('simulator.loadError'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => { refresh(); }, [refresh]);
 

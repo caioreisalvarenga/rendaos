@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import LanguageToggle from '../components/LanguageToggle';
 import ThemeToggle from '../components/ThemeToggle';
+import { useAuth } from '../hooks/useAuth';
+import { useI18n } from '../hooks/useI18n';
 
 function useQuery() {
   const { search } = useLocation();
@@ -10,6 +12,7 @@ function useQuery() {
 
 export default function ResetPasswordPage() {
   const { resetPassword } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const query = useQuery();
   const [email, setEmail] = useState(query.get('email') || '');
@@ -24,16 +27,16 @@ export default function ResetPasswordPage() {
     setError('');
     setSuccess('');
     if (!/^\d{6}$/.test(otp)) {
-      setError('O código OTP deve ter 6 dígitos.');
+      setError(t('auth.otpInvalid'));
       return;
     }
     setLoading(true);
     try {
       await resetPassword({ email, otp, newPassword });
-      setSuccess('Senha redefinida com sucesso. Você já pode entrar.');
+      setSuccess(t('auth.resetSuccess'));
       setTimeout(() => navigate('/login'), 900);
     } catch (err) {
-      setError(err.message || 'Erro ao redefinir senha.');
+      setError(err.message || t('common.error'));
     } finally {
       setLoading(false);
     }
@@ -42,27 +45,30 @@ export default function ResetPasswordPage() {
   return (
     <div className="auth-shell">
       <form className="auth-card" onSubmit={onSubmit}>
-        <div className="auth-top"><ThemeToggle /></div>
-        <h1>Redefinir senha</h1>
-        <p className="sub">Informe o código recebido por e-mail e sua nova senha.</p>
+        <div className="auth-top" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
+        <h1>{t('auth.resetTitle')}</h1>
+        <p className="sub">{t('auth.resetSubtitle')}</p>
         {error && <div className="error-msg">{error}</div>}
         {success && <div className="success-msg">{success}</div>}
         <div className="field">
-          <label>E-mail</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <label>{t('common.email')}</label>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t('auth.emailPlaceholder')} />
         </div>
         <div className="field">
-          <label>Código OTP (6 dígitos)</label>
+          <label>{t('auth.otpCodeHint')}</label>
           <input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" pattern="\d{6}" required />
         </div>
         <div className="field">
-          <label>Nova senha</label>
-          <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} />
-          <div className="small muted" style={{ marginTop: 6 }}>Mínimo 8 caracteres, 1 maiúscula e 1 número.</div>
+          <label>{t('auth.newPassword')}</label>
+          <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} placeholder={t('auth.newPasswordPlaceholder')} />
+          <div className="small muted" style={{ marginTop: 6 }}>{t('auth.passwordHint')}</div>
         </div>
-        <button className="btn btn-primary" disabled={loading}>{loading ? 'Salvando...' : 'Redefinir senha'}</button>
+        <button className="btn btn-primary" disabled={loading}>{loading ? t('auth.resetting') : t('auth.resetButton')}</button>
         <div className="auth-links">
-          <Link to="/login">Voltar ao login</Link>
+          <Link to="/login">{t('auth.backToLogin')}</Link>
         </div>
       </form>
     </div>

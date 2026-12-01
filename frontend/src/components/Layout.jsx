@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useI18n } from '../hooks/useI18n';
+import LanguageToggle from './LanguageToggle';
 import ThemeToggle from './ThemeToggle';
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const close = () => setMenuOpen(false);
+  const displayName = user?.name || user?.email || '';
 
   return (
     <div className="app-shell">
@@ -16,7 +20,7 @@ export default function Layout() {
           <button
             className="btn btn-secondary hamburger"
             onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Abrir menu"
+            aria-label={t('nav.openMenu')}
             aria-expanded={menuOpen}
           >
             <span />
@@ -26,9 +30,10 @@ export default function Layout() {
           <div className="brand">Renda<span>OS</span></div>
         </div>
         <div className="topbar-right">
+          <LanguageToggle />
           <ThemeToggle />
-          <span className="small hide-mobile">Olá, {user?.name || user?.email}</span>
-          <button className="btn btn-secondary" onClick={logout}>Sair</button>
+          <span className="small hide-mobile">{t('nav.hello', { name: displayName })}</span>
+          <button className="btn btn-secondary" onClick={logout}>{t('common.logout')}</button>
         </div>
       </header>
 
@@ -36,14 +41,14 @@ export default function Layout() {
       <aside className={`drawer ${menuOpen ? 'open' : ''}`} aria-hidden={!menuOpen}>
         <div className="drawer-header">
           <div className="brand">Renda<span>OS</span></div>
-          <button className="btn btn-secondary" onClick={close} aria-label="Fechar menu">✕</button>
+          <button className="btn btn-secondary" onClick={close} aria-label={t('nav.closeMenu')}>✕</button>
         </div>
         <nav className="drawer-nav">
-          <NavLink to="/produtos" className={({ isActive }) => `drawer-link ${isActive ? 'active' : ''}`} onClick={close}>
-            Produtos
+          <NavLink to="/products" className={({ isActive }) => `drawer-link ${isActive ? 'active' : ''}`} onClick={close}>
+            {t('nav.products')}
           </NavLink>
-          <NavLink to="/simulador" className={({ isActive }) => `drawer-link ${isActive ? 'active' : ''}`} onClick={close}>
-            Simulador
+          <NavLink to="/simulator" className={({ isActive }) => `drawer-link ${isActive ? 'active' : ''}`} onClick={close}>
+            {t('nav.simulator')}
           </NavLink>
         </nav>
         <div className="drawer-footer small muted">

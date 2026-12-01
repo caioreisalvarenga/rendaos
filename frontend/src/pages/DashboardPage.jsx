@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { useI18n } from '../hooks/useI18n';
 import { useProducts } from '../hooks/useProducts';
 import ProductFilters from '../components/ProductFilters';
 import ProductCard from '../components/ProductCard';
@@ -8,6 +9,7 @@ import ThemeToggle from '../components/ThemeToggle';
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
+  const { t } = useI18n();
   const { products, allProducts, loading, error, filters, setFilters, banks, refresh } = useProducts();
   const [selected, setSelected] = useState(null);
 
@@ -20,7 +22,6 @@ export default function DashboardPage() {
 
   const onSimulate = (product) => {
     setSelected(product);
-    // SimulatorPanel reacts to product selection; user clicks Simular inside panel for clarity/inputs.
   };
 
   return (
@@ -29,20 +30,20 @@ export default function DashboardPage() {
         <div className="brand">Renda<span>OS</span></div>
         <div className="topbar-right">
           <ThemeToggle />
-          <span className="small">Olá, {user?.name || user?.email}</span>
-          <button className="btn btn-secondary" onClick={logout}>Sair</button>
+          <span className="small">{t('nav.hello', { name: user?.name || user?.email || '' })}</span>
+          <button className="btn btn-secondary" onClick={logout}>{t('common.logout')}</button>
         </div>
       </header>
 
       <main className="container">
         <div className="hero">
-          <h1>Simulador de Renda Fixa</h1>
-          <p>Compare Tesouro Direto e produtos bancários, simule rendimento líquido e invista com mais clareza.</p>
+          <h1>{t('dashboard.title')}</h1>
+          <p>{t('dashboard.subtitle')}</p>
         </div>
 
         {bankCount > 0 && (
           <div className="note" style={{ marginBottom: 20 }}>
-            Exibindo os {Math.min(bankCount, 5)} melhores produtos bancários do dia. Para lista completa, consulte o site da Meelion.
+            {t('products.bankNotice', { count: Math.min(bankCount, 5) })}
           </div>
         )}
 
@@ -50,19 +51,19 @@ export default function DashboardPage() {
           <ProductFilters filters={filters} setFilters={setFilters} banks={banks} />
 
           <section>
-            <div className="panel" style={{ marginBottom: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
-                <div>
-                  <h2 style={{ marginBottom: 4 }}>Produtos</h2>
-                  <div className="small muted">{loading ? 'Carregando...' : `${products.length} produto(s) encontrado(s)`}</div>
-                </div>
-                <button className="btn btn-secondary" onClick={refresh}>Atualizar</button>
+            <div className="products-toolbar" style={{ marginTop: 0 }}>
+              <div>
+                <h2 className="products-toolbar-title">{t('products.listTitle')}</h2>
+                <p className="small muted" style={{ margin: '4px 0 0' }}>
+                  {loading ? t('products.loading') : t(products.length === 1 ? 'products.found_one' : 'products.found_other', { count: products.length })}
+                </p>
               </div>
+              <button className="btn btn-secondary btn-sm" onClick={refresh}>{t('common.refresh')}</button>
             </div>
 
             {error && <div className="error-msg">{error}</div>}
             {loading ? (
-              <div className="panel page-loading">Carregando produtos...</div>
+              <div className="panel page-loading">{t('products.loading')}</div>
             ) : (
               <div className="products-list">
                 {products.map((p) => (
@@ -74,7 +75,12 @@ export default function DashboardPage() {
                     onSimulate={onSimulate}
                   />
                 ))}
-                {!products.length && <div className="panel muted">Nenhum produto encontrado com os filtros atuais.</div>}
+                {!products.length && (
+                  <div className="panel products-empty">
+                    <strong>{t('products.emptyTitle')}</strong>
+                    <span className="muted small">{t('products.emptySubtitle')}</span>
+                  </div>
+                )}
               </div>
             )}
           </section>
