@@ -92,15 +92,18 @@ class TesouroDiretoProvider(ProductProvider):
 
         products: list[Product] = []
         for row in latest_rows.values():
-            p = self._normalize_row(
-                tipo_titulo=row.tipo_titulo,
-                asset_code=row.asset_code,
-                yield_bid=row.yield_bid,
-                price_bid=row.price_bid,
-                matur_date=row.matur_date,
-            )
-            if p:
-                products.append(p)
+            try:
+                p = self._normalize_row(
+                    tipo_titulo=row.tipo_titulo,
+                    asset_code=row.asset_code,
+                    yield_bid=row.yield_bid,
+                    price_bid=row.price_bid,
+                    matur_date=row.matur_date,
+                )
+                if p:
+                    products.append(p)
+            except Exception as e:
+                logger.warning("Failed to normalize Tesouro MCP row %s: %s", getattr(row, "asset_code", "?"), e)
         return products
 
     async def _from_ckan_csv(self) -> list[Product]:
@@ -157,9 +160,12 @@ class TesouroDiretoProvider(ProductProvider):
 
         products: list[Product] = []
         for row in rows_by_asset.values():
-            p = self._normalize_row(**row)
-            if p:
-                products.append(p)
+            try:
+                p = self._normalize_row(**row)
+                if p:
+                    products.append(p)
+            except Exception as e:
+                logger.warning("Failed to normalize Tesouro CSV row %s: %s", row.get("asset_code", "?"), e)
         return products
 
     def _normalize_row(

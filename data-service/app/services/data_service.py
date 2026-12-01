@@ -34,14 +34,18 @@ class FinancialDataService:
             if tesouro is None and tesouro_provider:
                 try:
                     tesouro = await tesouro_provider.list_products()
-                    self._tesouro_cache.set(tesouro)
+                    if tesouro:
+                        self._tesouro_cache.set(tesouro)
                 except Exception as e:
                     logger.exception("Failed to fetch Tesouro products: %s", e)
                     tesouro = []
             if bank is None and bank_provider:
                 try:
                     bank = await bank_provider.list_products()
-                    self._bank_cache.set(bank)
+                    if bank:
+                        self._bank_cache.set(bank)
+                    else:
+                        logger.warning("Meelion returned 0 products; not caching empty result")
                 except Exception as e:
                     logger.exception("Failed to fetch Meelion products: %s", e)
                     bank = []
