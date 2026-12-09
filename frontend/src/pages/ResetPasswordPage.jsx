@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import LanguageToggle from '../components/LanguageToggle';
 import ThemeToggle from '../components/ThemeToggle';
@@ -44,33 +44,45 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="auth-shell">
-      <form className="auth-card" onSubmit={onSubmit}>
-        <div className="auth-top" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <LanguageToggle />
-          <ThemeToggle />
+      <div className="auth-layout">
+        <div className="auth-hero">
+          <div className="brand brand-mark"><span className="brand-dot" aria-hidden="true" />Renda<span>OS</span></div>
+          <div className="eyebrow">{t('auth.heroEyebrow')}</div>
+          <h2>{t('auth.heroTitle')}</h2>
+          <p>{t('auth.heroSubtitle')}</p>
         </div>
-        <h1>{t('auth.resetTitle')}</h1>
-        <p className="sub">{t('auth.resetSubtitle')}</p>
-        {error && <div className="error-msg">{error}</div>}
-        {success && <div className="success-msg">{success}</div>}
-        <div className="field">
-          <label>{t('common.email')}</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t('auth.emailPlaceholder')} />
-        </div>
-        <div className="field">
-          <label>{t('auth.otpCodeHint')}</label>
-          <input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" pattern="\d{6}" required />
-        </div>
-        <div className="field">
-          <label>{t('auth.newPassword')}</label>
-          <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} placeholder={t('auth.newPasswordPlaceholder')} />
-          <div className="small muted" style={{ marginTop: 6 }}>{t('auth.passwordHint')}</div>
-        </div>
-        <button className="btn btn-primary" disabled={loading}>{loading ? t('auth.resetting') : t('auth.resetButton')}</button>
-        <div className="auth-links">
-          <Link to="/login">{t('auth.backToLogin')}</Link>
-        </div>
-      </form>
+        <form className="auth-card" onSubmit={onSubmit}>
+          <div className="auth-top">
+            <span className="auth-badge">{t('auth.secureAccess')}</span>
+            <div className="auth-top-actions">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
+          </div>
+          <h1>{t('auth.resetTitle')}</h1>
+          <p className="sub">{t('auth.resetSubtitle')}</p>
+          {error && <div className="error-msg" role="alert">{error}</div>}
+          {success && <div className="success-msg">{success}</div>}
+          <div className="field">
+            <label htmlFor="reset-email">{t('common.email')}</label>
+            <input id="reset-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t('auth.emailPlaceholder')} autoComplete="email" />
+          </div>
+          <div className="field">
+            <label htmlFor="reset-otp">{t('auth.otpCodeHint')}</label>
+            <input id="reset-otp" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" pattern="\d{6}" required placeholder="000000" />
+          </div>
+          <div className="field">
+            <label htmlFor="reset-pass">{t('auth.newPassword')}</label>
+            <input id="reset-pass" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} placeholder={t('auth.newPasswordPlaceholder')} autoComplete="new-password" />
+            <div className="small muted" style={{ marginTop: 6 }}>{t('auth.passwordHint')}</div>
+          </div>
+          <button className="btn btn-primary" disabled={loading} style={{ width: '100%' }}>{loading ? t('auth.resetting') : t('auth.resetButton')}</button>
+          <div className="auth-links">
+            <Link to="/login">{t('auth.backToLogin')}</Link>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
+

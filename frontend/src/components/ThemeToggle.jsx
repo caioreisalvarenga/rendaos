@@ -1,4 +1,4 @@
-import { useI18n } from '../hooks/useI18n';
+﻿import { useI18n } from '../hooks/useI18n';
 import { useTheme } from '../context/ThemeContext';
 
 export default function ThemeToggle({ className = '' }) {
@@ -16,7 +16,9 @@ export default function ThemeToggle({ className = '' }) {
       aria-label={label}
       title={label}
     >
-      {isDark ? `☀️ ${language === 'pt' ? 'Claro' : 'Light'}` : `🌙 ${language === 'pt' ? 'Escuro' : 'Dark'}`}
+      <span aria-hidden="true">{isDark ? '☀' : '☾'}</span>
+      <span className="hide-mobile">{isDark ? (language === 'pt' ? 'Claro' : 'Light') : (language === 'pt' ? 'Escuro' : 'Dark')}</span>
     </button>
   );
 }
+

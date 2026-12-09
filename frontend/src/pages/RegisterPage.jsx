@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import LanguageToggle from '../components/LanguageToggle';
 import ThemeToggle from '../components/ThemeToggle';
@@ -31,33 +31,51 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-shell">
-      <form className="auth-card" onSubmit={onSubmit}>
-        <div className="auth-top" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <LanguageToggle />
-          <ThemeToggle />
+      <div className="auth-layout">
+        <div className="auth-hero">
+          <div className="brand brand-mark"><span className="brand-dot" aria-hidden="true" />Renda<span>OS</span></div>
+          <div className="eyebrow">{t('auth.heroEyebrow')}</div>
+          <h2>{t('auth.heroTitle')}</h2>
+          <p>{t('auth.heroSubtitle')}</p>
+          <div className="auth-perks">
+            <div className="auth-perk"><div className="auth-perk-icon">◈</div><div><strong>{t('auth.perk1Title')}</strong>{t('auth.perk1Text')}</div></div>
+            <div className="auth-perk"><div className="auth-perk-icon">◎</div><div><strong>{t('auth.perk2Title')}</strong>{t('auth.perk2Text')}</div></div>
+            <div className="auth-perk"><div className="auth-perk-icon">▣</div><div><strong>{t('auth.perk3Title')}</strong>{t('auth.perk3Text')}</div></div>
+          </div>
         </div>
-        <h1>{t('auth.registerTitle')}</h1>
-        <p className="sub">{t('auth.registerSubtitle')}</p>
-        {error && <div className="error-msg">{error}</div>}
-        <div className="field">
-          <label>{t('common.name')}</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} placeholder={t('auth.namePlaceholder')} />
-        </div>
-        <div className="field">
-          <label>{t('common.email')}</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t('auth.emailPlaceholder')} />
-        </div>
-        <div className="field">
-          <label>{t('common.password')}</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} placeholder={t('auth.newPasswordPlaceholder')} />
-          <div className="small muted" style={{ marginTop: 6 }}>{t('auth.newPasswordPlaceholder')}</div>
-        </div>
-        <button className="btn btn-primary" disabled={loading}>{loading ? t('auth.registering') : t('auth.registerButton')}</button>
-        <div className="auth-links">
-          <span className="muted">{t('auth.hasAccount')}</span>
-          <Link to="/login">{t('auth.signIn')}</Link>
-        </div>
-      </form>
+
+        <form className="auth-card" onSubmit={onSubmit}>
+          <div className="auth-top">
+            <span className="auth-badge">{t('auth.secureAccess')}</span>
+            <div className="auth-top-actions">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
+          </div>
+          <h1>{t('auth.registerTitle')}</h1>
+          <p className="sub">{t('auth.registerSubtitle')}</p>
+          {error && <div className="error-msg" role="alert">{error}</div>}
+          <div className="field">
+            <label htmlFor="reg-name">{t('common.name')}</label>
+            <input id="reg-name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} placeholder={t('auth.namePlaceholder')} autoComplete="name" />
+          </div>
+          <div className="field">
+            <label htmlFor="reg-email">{t('common.email')}</label>
+            <input id="reg-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t('auth.emailPlaceholder')} autoComplete="email" />
+          </div>
+          <div className="field">
+            <label htmlFor="reg-pass">{t('common.password')}</label>
+            <input id="reg-pass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} placeholder={t('auth.newPasswordPlaceholder')} autoComplete="new-password" />
+            <div className="small muted" style={{ marginTop: 6 }}>{t('auth.passwordHint')}</div>
+          </div>
+          <button className="btn btn-primary" disabled={loading} style={{ width: '100%' }}>{loading ? t('auth.registering') : t('auth.registerButton')}</button>
+          <div className="auth-links">
+            <span className="muted">{t('auth.hasAccount')}</span>
+            <Link to="/login">{t('auth.signIn')}</Link>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
+
