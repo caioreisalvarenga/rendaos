@@ -40,7 +40,7 @@ export default function SimuladorPage() {
   const [isClean, setIsClean] = useState(false);
   const [showAdvisor, setShowAdvisor] = useState(true);
 
-  const handleAdvisorSimulate = (p) => {
+  const handleAdvisorSimulate = (p, suggestedAmount) => {
     if (!p?.id) return;
     setIsClean(false);
     setEditingId(null);
@@ -49,8 +49,8 @@ export default function SimuladorPage() {
     setForm((prev) => ({
       ...prev,
       product_id: p.id,
-      name: prev.name || `${t('simulator.newSimulationTitle')} - ${p.product_name}`,
-      amount: prev.amount || 10000,
+      name: `${t('simulator.newSimulationTitle')} - ${p.product_name}`,
+      amount: Number(suggestedAmount) || prev.amount || 10000,
     }));
     setView('form');
     setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);

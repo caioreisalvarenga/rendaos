@@ -99,7 +99,7 @@ export default function AdvisorPanel({ products, onSimulate }) {
                 <div className="advisor-reasons">
                   {reasons.map((r) => <span key={r} className="reason-chip">{reasonLabel(r)}</span>)}
                 </div>
-                <button className="btn btn-primary btn-sm" style={{ width: '100%', marginTop: 'auto' }} onClick={() => onSimulate?.(p)}>
+                <button className="btn btn-primary btn-sm" style={{ width: '100%', marginTop: 'auto' }} onClick={() => onSimulate?.(p, Number(amount) || 10000)}>
                   {t('advisor.simulateThis')}
                 </button>
               </div>
