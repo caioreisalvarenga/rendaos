@@ -195,3 +195,8 @@ button, input, select { font: inherit; }
   .topbar-right .hide-mobile { display: none; }
   .sim-card-head { flex-direction: column; }
 }
+/* clickable affordance */
+button, [role="button"], a, summary, label[for], select,
+input[type="button"], input[type="submit"], input[type="reset"], input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: pointer; }
+button:disabled, input:disabled, select:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+.product-card, .sim-poster { cursor: pointer; }
