@@ -36,6 +36,7 @@ export default function SimuladorPage() {
   const [simResult, setSimResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState('');
+  const [isClean, setIsClean] = useState(false);
 
   const selectedProduct = useMemo(
     () => allProducts.find((p) => p.id === form.product_id) || null,
@@ -57,6 +58,7 @@ export default function SimuladorPage() {
   useEffect(() => {
     const p = location.state?.product;
     if (p?.id) {
+      setIsClean(false);
       setForm((prev) => ({
         ...prev,
         product_id: p.id,
@@ -78,6 +80,7 @@ export default function SimuladorPage() {
   const openNew = () => {
     resetForm();
     setSelectedSim(null);
+    setIsClean(true);
     setView('form');
   };
 
@@ -89,6 +92,7 @@ export default function SimuladorPage() {
   const startEdit = (s) => {
     setEditingId(s.id);
     setSelectedSim(s);
+    setIsClean(false);
     setForm({
       name: s.name || '',
       product_id: s.product_id || '',
@@ -347,11 +351,13 @@ export default function SimuladorPage() {
             </div>
           </div>
 
-          <div className="field">
-            <label>{t('simulator.attachPhoto')}</label>
-            <input type="file" accept="image/*" onChange={onPhotoChange} />
-            <div className="small muted" style={{ marginTop: 6 }}>{t('simulator.photoHint')}</div>
-          </div>
+          {isClean && !editingId && (
+            <div className="field">
+              <label>{t('simulator.attachPhoto')}</label>
+              <input type="file" accept="image/*" onChange={onPhotoChange} />
+              <div className="small muted" style={{ marginTop: 6 }}>{t('simulator.photoHint')}</div>
+            </div>
+          )}
 
           {photoMsg && <div className="note">{photoMsg}</div>}
           {form.photo_data && (
