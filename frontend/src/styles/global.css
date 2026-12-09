@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   --bg: #07090f;
@@ -204,15 +204,15 @@ button, input, select { font: inherit; }
 .product-card.top-rank:hover { box-shadow: 0 16px 36px rgba(245,176,65,0.10); }
 
 /* Opportunity banner */
-.opportunity-banner { display:flex; justify-content:space-between; gap:24px; align-items:stretch; margin-bottom:22px; padding:24px; border:1px solid rgba(79,140,255,0.28); background: linear-gradient(135deg, rgba(79,140,255,0.12), rgba(52,211,153,0.06) 60%, rgba(79,140,255,0.04)); position:relative; overflow:hidden; }
+.opportunity-banner { display:flex; justify-content:space-between; gap:24px; align-items:stretch; margin-bottom:22px; padding:24px; border:1px solid rgba(79,140,255,0.28); background: linear-gradient(135deg, rgba(79,140,255,0.12), rgba(52,211,153,0.06) 60%, rgba(79,140,255,0.04)); position:relative; overflow:hidden; flex-wrap:wrap; }
 .opportunity-banner::after { content:''; position:absolute; top:-80px; right:-80px; width:220px; height:220px; border-radius:50%; background: radial-gradient(circle, rgba(79,140,255,0.20), transparent 70%); pointer-events:none; }
-.opportunity-banner-main { flex:1; min-width:0; position:relative; }
+.opportunity-banner-main { flex:1 1 320px; min-width:0; position:relative; }
 .opportunity-label { font-size:0.76rem; font-weight:700; color:var(--success); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
 .opportunity-label::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--success); box-shadow:0 0 0 4px rgba(52,211,153,0.15); }
 .opportunity-title { font-size:1.45rem; font-weight:800; margin-bottom:6px; line-height:1.25; letter-spacing:-0.01em; overflow-wrap:anywhere; }
 .opportunity-note { margin-top:12px; max-width:640px; line-height:1.6; }
 .opportunity-stats { display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; justify-content:flex-end; position:relative; min-width:0; }
-.opp-stat { background:color-mix(in srgb, var(--panel) 72%, transparent); border:1px solid var(--border); border-radius:14px; padding:14px 16px; min-width:155px; backdrop-filter: blur(4px); flex:1 1 150px; }
+.opp-stat { background:color-mix(in srgb, var(--panel) 72%, transparent); border:1px solid var(--border); border-radius:14px; padding:14px 16px; min-width:140px; backdrop-filter: blur(4px); flex:1 1 160px; }
 .opp-stat-label { display:block; font-size:0.7rem; color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
 .opp-stat-value { display:block; font-size:1.2rem; font-weight:800; color:var(--text); }
 .opp-stat-value.positive, .positive { color:var(--success); }
@@ -409,8 +409,8 @@ button:disabled, input:disabled, select:disabled, [aria-disabled="true"] { curso
 .field input, .field select, .btn { max-width: 100%; }
 .sim-poster-actions .btn, .product-card-footer .btn { min-width: 0; }
 .opportunity-banner, .products-toolbar, .sim-card-head, .sim-poster-top { min-width: 0; }
-.opportunity-stats { width: 100%; }
-.result-item .value, .sim-poster-metric strong, .opp-stat-value { overflow-wrap: anywhere; }
+.opportunity-stats { flex: 1 1 420px; width: auto; min-width:0; }
+.result-item .value, .sim-poster-metric strong, .opp-stat-value { overflow-wrap: break-word; word-break: normal; white-space: normal; }
 
 @media (max-width: 1100px) {
   .opportunity-stats { justify-content: flex-start; }
@@ -491,4 +491,21 @@ button:disabled, input:disabled, select:disabled, [aria-disabled="true"] { curso
   .topbar-right .btn, .topbar-left .btn, .hamburger { width: auto; }
   .auth-card h1 { font-size: 1.45rem; }
   .panel { padding: 16px; }
+}
+
+
+/* Opportunity banner definitive fix */
+.opportunity-banner { align-items: flex-start; }
+.opportunity-stats { flex: 1 1 360px; width: auto !important; min-width: 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.opp-stat { min-width: 150px; flex: 1 1 170px; }
+.opp-stat-label, .opp-stat-value, .opportunity-title, .opportunity-note { white-space: normal; word-break: normal; overflow-wrap: break-word; writing-mode: horizontal-tb; }
+.opp-stat-value { line-height: 1.2; }
+@media (max-width: 900px) {
+  .opportunity-banner { flex-direction: column; align-items: stretch; }
+  .opportunity-stats { width: 100% !important; flex: none; }
+}
+@media (max-width: 700px) {
+  .opportunity-stats { display: grid; grid-template-columns: 1fr; width: 100% !important; }
+  .opp-stat { min-width: 0; width: 100%; }
+  .opportunity-stats .btn { width: 100%; }
 }
