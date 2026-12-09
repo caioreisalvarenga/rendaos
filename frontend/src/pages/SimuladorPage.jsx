@@ -249,7 +249,7 @@ export default function SimuladorPage() {
 
       <div style={{ marginBottom: 20 }}>
         <button className="btn btn-secondary" onClick={() => setShowAdvisor((v) => !v)} style={{ marginBottom: showAdvisor ? 12 : 0 }}>
-          {showAdvisor ? t('advisor.hide') : `? ${t('advisor.show')}`}
+          {showAdvisor ? t('advisor.hide') : `✨ ${t('advisor.show')}`}
         </button>
         {showAdvisor && <AdvisorPanel products={allProducts} onSimulate={handleAdvisorSimulate} />}
       </div>
