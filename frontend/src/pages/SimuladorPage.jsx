@@ -5,6 +5,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useProducts } from '../hooks/useProducts';
 import { useSimulations } from '../hooks/useSimulations';
 import { formatCurrency, formatPercent, monthsUntilMaturity, productTypeLabel } from '../utils/format';
+import AdvisorPanel from '../components/AdvisorPanel';
 
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -37,6 +38,23 @@ export default function SimuladorPage() {
   const [busy, setBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState('');
   const [isClean, setIsClean] = useState(false);
+  const [showAdvisor, setShowAdvisor] = useState(true);
+
+  const handleAdvisorSimulate = (p) => {
+    if (!p?.id) return;
+    setIsClean(false);
+    setEditingId(null);
+    setSimResult(null);
+    setSelectedSim(null);
+    setForm((prev) => ({
+      ...prev,
+      product_id: p.id,
+      name: prev.name || `${t('simulator.newSimulationTitle')} - ${p.product_name}`,
+      amount: prev.amount || 10000,
+    }));
+    setView('form');
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+  };
 
   const selectedProduct = useMemo(
     () => allProducts.find((p) => p.id === form.product_id) || null,
@@ -228,6 +246,13 @@ export default function SimuladorPage() {
       </div>
 
       {error && <div className="error-msg">{error}</div>}
+
+      <div style={{ marginBottom: 20 }}>
+        <button className="btn btn-secondary" onClick={() => setShowAdvisor((v) => !v)} style={{ marginBottom: showAdvisor ? 12 : 0 }}>
+          {showAdvisor ? t('advisor.hide') : `? ${t('advisor.show')}`}
+        </button>
+        {showAdvisor && <AdvisorPanel products={allProducts} onSimulate={handleAdvisorSimulate} />}
+      </div>
 
       {view === 'list' && (
         <section>
