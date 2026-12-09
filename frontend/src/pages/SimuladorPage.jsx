@@ -38,7 +38,7 @@ export default function SimuladorPage() {
   const [busy, setBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState('');
   const [isClean, setIsClean] = useState(false);
-  const [showAdvisor, setShowAdvisor] = useState(true);
+  const [showAdvisor, setShowAdvisor] = useState(false);
 
   const handleAdvisorSimulate = (p, suggestedAmount) => {
     if (!p?.id) return;

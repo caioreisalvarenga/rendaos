@@ -36,6 +36,10 @@ export default function AdvisorPanel({ products, onSimulate }) {
         <div className="advisor-badge">✨ {t('advisor.badge')}</div>
       </div>
 
+
+      <p className="small muted" style={{ marginTop: -6, marginBottom: 14, lineHeight: 1.6 }}>
+        {t('advisor.optionalNote')}
+      </p>
       <div className="advisor-form">
         <div className="field" style={{ marginBottom: 0 }}>
           <label>{t('advisor.amountLabel')}</label>
