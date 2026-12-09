@@ -1,4 +1,4 @@
-﻿export const translations = {
+﻿ï¿½export const translations = {
   en: {
     common: {
       loading: 'Loading...',
@@ -181,8 +181,8 @@
       net: 'Net',
       favorite: 'Favorite',
       unfavorite: 'Unfavorite',
-      favorited: 'â˜… Favorited',
-      notFavorited: 'â˜† Favorite',
+      favorited: '★ Favorited',
+      notFavorited: '☆ Favorite',
       attachedPhoto: 'Attached photo',
       deleteConfirm: 'Delete this simulation?',
       selectProductError: 'Select a product.',
@@ -251,7 +251,7 @@
       simulate: 'Simular',
       invest: 'Investir',
       buyNow: 'Comprar agora',
-      availableAt: 'Disponível em',
+      availableAt: 'Disponï¿½vel em',
       buyAt: 'Comprar em',
       logout: 'Sair',
       email: 'E-mail',
@@ -335,7 +335,7 @@
       simulate: 'Simular',
       invest: 'Investir',
       buyNow: 'Comprar agora',
-      availableAt: 'Disponível em',
+      availableAt: 'Disponï¿½vel em',
       buyAt: 'Comprar em',
       filtersTitle: 'Filtros',
       type: 'Tipo de produto',
@@ -355,11 +355,11 @@
       treasuryBrokerHint: 'Tesouro Direto aparece como "Todas as corretoras".',
       profitability: 'Rentabilidade',
       netAnnual: 'Retorno lÃ­quido anual',
-      netInPeriod: 'Lucro líquido estimado ({{months}} meses)',
+      netInPeriod: 'Lucro lï¿½quido estimado ({{months}} meses)',
       grossLabel: 'Bruto',
-      netAfterTaxes: 'Após impostos e taxas',
+      netAfterTaxes: 'Apï¿½s impostos e taxas',
       onAmount: 'Sobre {{amount}} investidos',
-      safety: 'Proteção',
+      safety: 'Proteï¿½ï¿½o',
       govGuaranteed: 'Garantia do governo',
       issuerRisk: 'Risco do emissor',
       bestBadge: 'Melhor',
@@ -418,8 +418,8 @@
       net: 'LÃ­quido',
       favorite: 'Favoritar',
       unfavorite: 'Desfavoritar',
-      favorited: 'â˜… Favorita',
-      notFavorited: 'â˜† Favoritar',
+      favorited: '★ Favorita',
+      notFavorited: '☆ Favoritar',
       attachedPhoto: 'Foto anexada',
       deleteConfirm: 'Excluir esta simulaÃ§Ã£o?',
       selectProductError: 'Selecione um produto.',
@@ -448,7 +448,7 @@
       simulating: 'Simulando...',
       invest: 'Investir',
       buyNow: 'Comprar agora',
-      availableAt: 'Disponível em',
+      availableAt: 'Disponï¿½vel em',
       buyAt: 'Comprar em',
       grossFinal: 'Valor bruto final',
       grossProfit: 'Rendimento bruto',
@@ -474,6 +474,10 @@
     },
   },
 };
+
+
+
+
 
 
 
