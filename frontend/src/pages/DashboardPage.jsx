@@ -66,10 +66,11 @@ export default function DashboardPage() {
               <div className="panel page-loading">{t('products.loading')}</div>
             ) : (
               <div className="products-list">
-                {products.map((p) => (
+                {products.map((p, idx) => (
                   <ProductCard
                     key={p.id}
                     product={p}
+                    rank={idx + 1}
                     selected={selectedProduct?.id === p.id}
                     onSelect={setSelected}
                     onSimulate={onSimulate}

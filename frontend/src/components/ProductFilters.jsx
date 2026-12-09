@@ -1,4 +1,4 @@
-import { useI18n } from '../hooks/useI18n';
+﻿import { useI18n } from '../hooks/useI18n';
 
 export default function ProductFilters({ filters, setFilters, banks, layout = 'vertical' }) {
   const { t } = useI18n();
@@ -56,6 +56,8 @@ export default function ProductFilters({ filters, setFilters, banks, layout = 'v
         <div className="field">
           <label>{t('products.sort')}</label>
           <select value={filters.sort} onChange={(e) => update('sort', e.target.value)}>
+            <option value="best">{t('products.sortBest')}</option>
+            <option value="net_desc">{t('products.sortNetDesc')}</option>
             <option value="yield_desc">{t('products.sortYieldDesc')}</option>
             <option value="yield_asc">{t('products.sortYieldAsc')}</option>
             <option value="risk_asc">{t('products.sortRiskAsc')}</option>
