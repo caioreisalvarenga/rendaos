@@ -1,4 +1,4 @@
-﻿ï¿½export const translations = {
+export const translations = {
   en: {
     common: {
       loading: 'Loading...',
