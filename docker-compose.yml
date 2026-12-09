@@ -26,8 +26,10 @@ services:
       - SMTP_PASS=
       - SMTP_FROM="RendaOS <no-reply@rendaos.local>"
       - OTP_TTL_MINUTES=10
+      - DB_PATH=/app/data/auth.db
     volumes:
       - ./keys:/keys:ro
+      - ./auth-service/data:/app/data
     depends_on:
       - python-service
 
