@@ -1,19 +1,17 @@
 import { useI18n } from '../hooks/useI18n';
 import { formatCurrency, formatDate, formatPercent, productTypeLabel, rateLabel } from '../utils/format';
 
-function riskTone(key) {
-  if (key === 'muito-baixo') return { label: '●', tone: 'low' };
-  if (key === 'baixo') return { label: '●', tone: 'low' };
-  if (key === 'medio') return { label: '●', tone: 'mid' };
-  return { label: '●', tone: 'high' };
-}
-
 export default function ProductCard({ product, selected, onSelect, onSimulate, rank }) {
   const { t, locale } = useI18n();
 
   const invest = (e) => {
+    e?.stopPropagation?.();
+    if (product.invest_url) window.open(product.invest_url, '_blank', 'noopener,noreferrer');
+  };
+
+  const openBroker = (e, url) => {
     e.stopPropagation();
-    window.open(product.invest_url, '_blank', 'noopener,noreferrer');
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleSimulate = (e) => {
@@ -27,8 +25,9 @@ export default function ProductCard({ product, selected, onSelect, onSimulate, r
   const est = product._est;
   const riskKey = String(product.risk_label).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-');
   const isTop = rank != null && rank <= 3;
-  const netPct = est ? Math.max(0, Math.min(100, (est.netAnnualized * 100) * 4)) : 0; // visual scale
+  const netPct = est ? Math.max(0, Math.min(100, (est.netAnnualized * 100) * 4)) : 0;
   const months = est?.months ?? '-';
+  const brokers = Array.isArray(product.brokers) ? product.brokers : [];
 
   return (
     <article
@@ -93,9 +92,26 @@ export default function ProductCard({ product, selected, onSelect, onSimulate, r
         </div>
       </div>
 
+      <div className="product-brokers">
+        <div className="product-brokers-label">{t('products.availableAt')}</div>
+        <div className="product-brokers-list">
+          {brokers.length > 0 ? brokers.slice(0, 4).map((b) => (
+            <button key={`${b.name}-${b.url}`} type="button" className="broker-chip" onClick={(e) => openBroker(e, b.url)} title={`${t('products.buyAt')} ${b.name}`}>
+              <span className="broker-chip-dot" aria-hidden="true" />
+              {b.name}
+            </button>
+          )) : (
+            <button type="button" className="broker-chip" onClick={invest}>
+              <span className="broker-chip-dot" aria-hidden="true" />
+              {product.distributor || t('products.invest')}
+            </button>
+          )}
+        </div>
+      </div>
+
       <div className="product-card-footer">
         <button className="btn btn-primary btn-sm" onClick={handleSimulate}>{t('products.simulate')}</button>
-        <button className="btn btn-secondary btn-sm" onClick={invest}>{t('products.invest')}</button>
+        <button className="btn btn-secondary btn-sm" onClick={invest}>{t('products.buyNow')}</button>
       </div>
     </article>
   );

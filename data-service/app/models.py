@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from datetime import date
 from enum import Enum
@@ -22,6 +22,11 @@ class RateType(str, Enum):
     PERCENT_CDI = "percent_cdi"
 
 
+class BrokerOffer(BaseModel):
+    name: str
+    url: str
+
+
 class Product(BaseModel):
     id: str
     product_name: str
@@ -36,6 +41,12 @@ class Product(BaseModel):
     is_tax_exempt: bool = False
     risk_label: Literal["Muito Baixo", "Baixo", "Médio", "Alto"]
     invest_url: str
+    brokers: list[BrokerOffer] = Field(default_factory=list)
+    net_annual_rate: Optional[float] = None
+    net_profit_10000: Optional[float] = None
+    net_total_10000: Optional[float] = None
+    months_to_maturity: Optional[int] = None
+    opportunity_score: Optional[float] = None
 
 
 class SimulateRequest(BaseModel):

@@ -1,13 +1,13 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
-import asyncio
 import logging
+import os
 from datetime import date, datetime
 from typing import Any
 
 import httpx
 
-from app.models import Product, ProductType, RateType
+from app.models import BrokerOffer, Product, ProductType, RateType
 from app.providers.base import ProductProvider
 from app.services.tax_rules import get_tax_rules
 
@@ -20,6 +20,17 @@ CKAN_CSV_URL = (
     "796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv"
 )
 
+TESOURO_BROKERS = [
+    BrokerOffer(name="Tesouro Direto (oficial)", url="https://www.tesourodireto.com.br/"),
+    BrokerOffer(name="XP", url="https://www.xpi.com.br/investimentos/renda-fixa/tesouro-direto/"),
+    BrokerOffer(name="Rico", url="https://www.rico.com.vc/tesouro-direto/"),
+    BrokerOffer(name="Clear", url="https://www.clear.com.br/tesouro-direto"),
+    BrokerOffer(name="BTG Pactual", url="https://www.btgpactual.com/investimentos/renda-fixa/tesouro-direto"),
+    BrokerOffer(name="Itaú", url="https://www.itau.com.br/investimentos-previdencia/tesouro-direto/"),
+    BrokerOffer(name="Nubank", url="https://www.nubank.com.br/invest/tesouro-direto/"),
+    BrokerOffer(name="Inter", url="https://inter.co/investimentos/tesouro-direto/"),
+]
+
 
 def _map_type(tipo_titulo: str, asset_code: str = "") -> ProductType:
     t = (tipo_titulo or "").lower()
@@ -28,14 +39,12 @@ def _map_type(tipo_titulo: str, asset_code: str = "") -> ProductType:
         return ProductType.TESOURO_SELIC
     if "ipca" in t or "igp-m" in t or "igpm" in t or "renda+" in t or "educa+" in t or a.startswith("NTN-B") or a.startswith("NTN-C"):
         return ProductType.TESOURO_IPCA
-    # LTN, NTN-F = prefixado
     return ProductType.TESOURO_PREFIXADO
 
 
 def _rate_info(product_type: ProductType, yield_bid: float) -> tuple[float, RateType]:
-    # yield_bid comes as decimal annual rate (0.1183 = 11.83%)
     rate = float(yield_bid)
-    if rate > 1:  # defensive: if it comes as percent
+    if rate > 1:
         rate = rate / 100.0
     if product_type == ProductType.TESOURO_IPCA:
         return rate, RateType.REAL
@@ -53,7 +62,6 @@ class TesouroDiretoProvider(ProductProvider):
         self.timeout = timeout
 
     async def list_products(self) -> list[Product]:
-        # Primary: tesourodireto-mcp library
         try:
             products = await asyncio.to_thread(self._from_mcp_sync)
             if products:
@@ -62,7 +70,6 @@ class TesouroDiretoProvider(ProductProvider):
         except Exception as e:
             logger.warning("tesourodireto-mcp failed, falling back to CKAN CSV: %s", e)
 
-        # Fallback: direct CKAN CSV
         try:
             products = await self._from_ckan_csv()
             if products:
@@ -70,7 +77,6 @@ class TesouroDiretoProvider(ProductProvider):
                 return products
         except Exception as e:
             logger.exception("CKAN CSV fallback failed: %s", e)
-
         return []
 
     def _from_mcp_sync(self) -> list[Product]:
@@ -81,7 +87,6 @@ class TesouroDiretoProvider(ProductProvider):
         if not latest:
             return []
 
-        # Keep only latest quotes per asset_code
         latest_rows = {}
         for row in ds.records:
             if row.ref_date != latest:
@@ -111,7 +116,6 @@ class TesouroDiretoProvider(ProductProvider):
             resp = await client.get(CKAN_CSV_URL, headers={"Accept": "text/csv,*/*"})
             resp.raise_for_status()
             content = resp.content
-
         return await asyncio.to_thread(self._parse_ckan_csv, content)
 
     def _parse_ckan_csv(self, content: bytes) -> list[Product]:
@@ -120,22 +124,17 @@ class TesouroDiretoProvider(ProductProvider):
 
         text = content.decode("utf-8-sig", errors="replace")
         reader = csv.DictReader(io.StringIO(text), delimiter=";")
-
-        # Parse rows, keep latest ref_date
-        rows_by_asset: dict[str, dict[str, Any]] = {}
         latest_date: date | None = None
-
         for raw in reader:
             ref = self._parse_br_date(raw.get("Data Base") or raw.get("data_base"))
             if not ref:
                 continue
             if latest_date is None or ref > latest_date:
                 latest_date = ref
-
         if not latest_date:
             return []
 
-        # Second pass not efficient for huge CSV; do single pass by storing candidates
+        rows_by_asset: dict[str, dict[str, Any]] = {}
         reader2 = csv.DictReader(io.StringIO(text), delimiter=";")
         for raw in reader2:
             ref = self._parse_br_date(raw.get("Data Base") or raw.get("data_base"))
@@ -168,30 +167,18 @@ class TesouroDiretoProvider(ProductProvider):
                 logger.warning("Failed to normalize Tesouro CSV row %s: %s", row.get("asset_code", "?"), e)
         return products
 
-    def _normalize_row(
-        self,
-        *,
-        tipo_titulo: str,
-        asset_code: str,
-        yield_bid: float,
-        price_bid: float,
-        matur_date: date,
-    ) -> Product | None:
+    def _normalize_row(self, *, tipo_titulo: str, asset_code: str, yield_bid: float, price_bid: float, matur_date: date) -> Product | None:
         ptype = _map_type(tipo_titulo, asset_code)
         annual_rate, rate_type = _rate_info(ptype, yield_bid)
         if annual_rate <= 0 and ptype != ProductType.TESOURO_SELIC:
-            # Some rows may have zero yield; skip invalid ones except Selic edge cases
             return None
 
         min_inv = float(price_bid) if price_bid and float(price_bid) > 0 else None
-        # Tesouro Direto allows buying fractions; minimum is ~0.01 of unit price, but unit price is a good display value.
-        # Keep the unit price as reference minimum when available.
         if min_inv is not None:
             min_inv = round(min_inv * 0.01, 2) if min_inv * 0.01 >= 30 else round(min_inv, 2)
 
         name = self._friendly_name(tipo_titulo, matur_date)
         pid = f"tesouro-{asset_code.lower().replace(' ', '-')}"
-
         tax_rules = get_tax_rules()
         is_exempt = tax_rules.is_tax_exempt_type(ptype.value)
 
@@ -200,7 +187,7 @@ class TesouroDiretoProvider(ProductProvider):
             product_name=name,
             product_type=ptype,
             issuer="Tesouro Nacional",
-            distributor="Todas as corretoras",
+            distributor="Tesouro Direto (via corretoras)",
             annual_rate=annual_rate,
             rate_type=rate_type,
             maturity_date=matur_date,
@@ -208,15 +195,14 @@ class TesouroDiretoProvider(ProductProvider):
             has_fgc=False,
             is_tax_exempt=is_exempt,
             risk_label="Muito Baixo",
-            invest_url="https://www.tesourodireto.com.br/",
+            invest_url="https://www.tesourodireto.com.br/titulos/precos-e-taxas.htm",
+            brokers=list(TESOURO_BROKERS),
         )
 
     @staticmethod
     def _friendly_name(tipo_titulo: str, matur_date: date) -> str:
         year = matur_date.year
-        # Keep official-ish name with year
         name = tipo_titulo.strip()
-        # Avoid duplicating year if already present
         if str(year) in name:
             return name
         return f"{name} {year}"

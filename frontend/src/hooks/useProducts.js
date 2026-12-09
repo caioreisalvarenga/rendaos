@@ -37,13 +37,26 @@ export function useProducts() {
   const banks = useMemo(() => {
     const set = new Set();
     products.forEach((p) => {
-      if (p.distributor && p.distributor !== 'Todas as corretoras') set.add(p.distributor);
+      if (p.distributor && p.distributor !== 'Todas as corretoras' && p.distributor !== 'Tesouro Direto (via corretoras)') set.add(p.distributor);
+      (p.brokers || []).forEach((b) => { if (b?.name && !b.name.includes('oficial')) set.add(b.name); });
     });
     return ['all', ...Array.from(set).sort()];
   }, [products]);
 
   const enriched = useMemo(() => {
-    return products.map((p) => ({ ...p, _est: estimateNetReturn(p, 10000) }));
+    return products.map((p) => {
+      const local = estimateNetReturn(p, 10000);
+      const hasServer = p.net_annual_rate != null || p.opportunity_score != null;
+      const est = hasServer ? {
+        ...(local || {}),
+        months: p.months_to_maturity ?? local?.months ?? 12,
+        netAnnualized: p.net_annual_rate ?? local?.netAnnualized ?? 0,
+        netProfit: p.net_profit_10000 ?? local?.netProfit ?? 0,
+        netValue: p.net_total_10000 ?? local?.netValue ?? 0,
+        score: p.opportunity_score ?? local?.score ?? 0,
+      } : local;
+      return { ...p, _est: est };
+    });
   }, [products]);
 
   const filteredProducts = useMemo(() => {
@@ -54,17 +67,21 @@ export function useProducts() {
       list = list.filter((p) => p.product_type === filters.type);
     }
     if (filters.bank !== 'all') {
-      list = list.filter((p) => p.distributor === filters.bank || p.distributor === 'Todas as corretoras');
+      list = list.filter((p) => {
+        const inDist = p.distributor === filters.bank;
+        const inBroker = (p.brokers || []).some((b) => b?.name === filters.bank);
+        return inDist || inBroker || p.distributor === 'Todas as corretoras' || p.distributor === 'Tesouro Direto (via corretoras)';
+      });
     }
     if (filters.maxMonths) {
       list = list.filter((p) => {
-        if (!p.maturity_date) return true;
-        const m = (new Date(p.maturity_date).getFullYear() - now.getFullYear()) * 12 + (new Date(p.maturity_date).getMonth() - now.getMonth());
-        return m <= Number(filters.maxMonths);
+        const months = p.months_to_maturity ?? ((p.maturity_date ? (new Date(p.maturity_date).getFullYear() - now.getFullYear()) * 12 + (new Date(p.maturity_date).getMonth() - now.getMonth()) : null));
+        if (months == null) return true;
+        return months <= Number(filters.maxMonths);
       });
     }
 
-    const riskOrder = { 'Muito Baixo': 0, 'Baixo': 1, 'MǸdio': 2, 'Médio': 2, 'Alto': 3 };
+    const riskOrder = { 'Muito Baixo': 0, 'Baixo': 1, 'Médio': 2, 'Medio': 2, 'MǸdio': 2, 'Alto': 3 };
     list.sort((a, b) => {
       switch (filters.sort) {
         case 'yield_asc':
