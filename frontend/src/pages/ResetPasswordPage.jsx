@@ -1,6 +1,7 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import LanguageToggle from '../components/LanguageToggle';
+import BrandLogo from '../components/BrandLogo';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../hooks/useI18n';
@@ -45,12 +46,10 @@ export default function ResetPasswordPage() {
   return (
     <div className="auth-shell">
       <div className="auth-layout">
-        <div className="auth-hero">
-          <div className="brand brand-mark"><span className="brand-dot" aria-hidden="true" />Renda<span>OS</span></div>
-          <div className="eyebrow">{t('auth.heroEyebrow')}</div>
-          <h2>{t('auth.heroTitle')}</h2>
-          <p>{t('auth.heroSubtitle')}</p>
+        <div className="auth-brand">
+          <BrandLogo size={52} />
         </div>
+
         <form className="auth-card" onSubmit={onSubmit}>
           <div className="auth-top">
             <span className="auth-badge">{t('auth.secureAccess')}</span>
@@ -59,7 +58,6 @@ export default function ResetPasswordPage() {
               <ThemeToggle />
             </div>
           </div>
-          <h1>{t('auth.resetTitle')}</h1>
           <p className="sub">{t('auth.resetSubtitle')}</p>
           {error && <div className="error-msg" role="alert">{error}</div>}
           {success && <div className="success-msg">{success}</div>}
@@ -85,4 +83,3 @@ export default function ResetPasswordPage() {
     </div>
   );
 }
-

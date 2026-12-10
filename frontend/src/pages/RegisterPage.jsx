@@ -1,6 +1,7 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import LanguageToggle from '../components/LanguageToggle';
+import BrandLogo from '../components/BrandLogo';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../hooks/useI18n';
@@ -32,16 +33,8 @@ export default function RegisterPage() {
   return (
     <div className="auth-shell">
       <div className="auth-layout">
-        <div className="auth-hero">
-          <div className="brand brand-mark"><span className="brand-dot" aria-hidden="true" />Renda<span>OS</span></div>
-          <div className="eyebrow">{t('auth.heroEyebrow')}</div>
-          <h2>{t('auth.heroTitle')}</h2>
-          <p>{t('auth.heroSubtitle')}</p>
-          <div className="auth-perks">
-            <div className="auth-perk"><div className="auth-perk-icon">◈</div><div><strong>{t('auth.perk1Title')}</strong>{t('auth.perk1Text')}</div></div>
-            <div className="auth-perk"><div className="auth-perk-icon">◎</div><div><strong>{t('auth.perk2Title')}</strong>{t('auth.perk2Text')}</div></div>
-            <div className="auth-perk"><div className="auth-perk-icon">▣</div><div><strong>{t('auth.perk3Title')}</strong>{t('auth.perk3Text')}</div></div>
-          </div>
+        <div className="auth-brand">
+          <BrandLogo size={52} />
         </div>
 
         <form className="auth-card" onSubmit={onSubmit}>
@@ -52,7 +45,6 @@ export default function RegisterPage() {
               <ThemeToggle />
             </div>
           </div>
-          <h1>{t('auth.registerTitle')}</h1>
           <p className="sub">{t('auth.registerSubtitle')}</p>
           {error && <div className="error-msg" role="alert">{error}</div>}
           <div className="field">
@@ -78,4 +70,3 @@ export default function RegisterPage() {
     </div>
   );
 }
-

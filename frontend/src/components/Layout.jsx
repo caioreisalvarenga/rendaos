@@ -27,9 +27,8 @@ export default function Layout() {
             <span />
             <span />
           </button>
-          <NavLink to="/" className="brand-mark" onClick={close} aria-label="Home" style={{textDecoration:'none'}}>
-            <span className="brand-dot" aria-hidden="true" />
-            <div className="brand">Renda<span>OS</span></div>
+          <NavLink to="/" onClick={close} aria-label="Home" style={{textDecoration:'none'}}>
+            <BrandLogo size={34} />
           </NavLink>
         </div>
         <div className="topbar-right">
@@ -43,9 +42,8 @@ export default function Layout() {
       <div className={`drawer-backdrop ${menuOpen ? 'open' : ''}`} onClick={close} />
       <aside className={`drawer ${menuOpen ? 'open' : ''}`} aria-hidden={!menuOpen}>
         <div className="drawer-header">
-          <NavLink to="/" className="brand-mark" onClick={close} aria-label="Home" style={{textDecoration:'none'}}>
-            <span className="brand-dot" aria-hidden="true" />
-            <div className="brand">Renda<span>OS</span></div>
+          <NavLink to="/" onClick={close} aria-label="Home" style={{textDecoration:'none'}}>
+            <BrandLogo size={34} />
           </NavLink>
           <button className="btn btn-secondary btn-sm" onClick={close} aria-label={t('nav.closeMenu')}>✕</button>
         </div>
